@@ -12,6 +12,7 @@ import { type CompareClient, createCompareClient } from "./worker/compare-client
 
 export type FormatChoice = Format | "auto";
 export type FilterChoice = DiffKind | "all";
+export type Theme = "dark" | "light";
 type Side = "left" | "right";
 
 // 비교 워커 클라이언트는 렌더러에서 지연 생성한다 (테스트/비-워커 환경 회피).
@@ -31,73 +32,114 @@ interface JuxtaState {
   options: CompareOptions;
   result: CompareResult | null;
   comparing: boolean;
-  /** 진행 중인 최신 요청 순번 — 오래된 응답을 버린다. */
   runSeq: number;
   filter: FilterChoice;
   locale: Locale;
+  theme: Theme;
   setText: (side: Side, text: string, name?: string) => void;
   setFormat: (side: Side, format: FormatChoice) => void;
   setOption: <K extends keyof CompareOptions>(key: K, value: CompareOptions[K]) => void;
   setFilter: (filter: FilterChoice) => void;
   setLocale: (locale: Locale) => void;
+  setTheme: (theme: Theme) => void;
+  swap: () => void;
   run: () => Promise<void>;
 }
 
 export const useStore = create<JuxtaState>()(
   persist(
-    (set, get) => ({
-      leftText: "",
-      rightText: "",
-      leftName: "",
-      rightName: "",
-      leftFormat: "auto",
-      rightFormat: "auto",
-      options: defaultCompareOptions,
-      result: null,
-      comparing: false,
-      runSeq: 0,
-      filter: "all",
-      locale: "ko",
+    (set, get) => {
+      // 이미 결과가 있으면 옵션/포맷 변경 시 자동 재비교한다 (라이브).
+      const rerunIfResult = () => {
+        if (get().result) void get().run();
+      };
 
-      setText: (side, text, name) =>
-        set(
-          side === "left"
-            ? { leftText: text, leftName: name ?? get().leftName }
-            : { rightText: text, rightName: name ?? get().rightName },
-        ),
+      return {
+        leftText: "",
+        rightText: "",
+        leftName: "",
+        rightName: "",
+        leftFormat: "auto",
+        rightFormat: "auto",
+        options: defaultCompareOptions,
+        result: null,
+        comparing: false,
+        runSeq: 0,
+        filter: "all",
+        locale: "ko",
+        theme: "dark",
 
-      setFormat: (side, format) =>
-        set(side === "left" ? { leftFormat: format } : { rightFormat: format }),
+        setText: (side, text, name) =>
+          set(
+            side === "left"
+              ? { leftText: text, leftName: name ?? get().leftName }
+              : { rightText: text, rightName: name ?? get().rightName },
+          ),
 
-      setOption: (key, value) => set({ options: { ...get().options, [key]: value } }),
+        setFormat: (side, format) => {
+          set(side === "left" ? { leftFormat: format } : { rightFormat: format });
+          rerunIfResult();
+        },
 
-      setFilter: (filter) => set({ filter }),
+        setOption: (key, value) => {
+          const options = { ...get().options, [key]: value };
+          // 'unchanged 포함'을 끄면서 unchanged를 보고 있었으면 전체로 되돌린다.
+          const filter =
+            key === "includeUnchanged" && value === false && get().filter === "unchanged"
+              ? "all"
+              : get().filter;
+          set({ options, filter });
+          rerunIfResult();
+        },
 
-      setLocale: (locale) => set({ locale }),
+        setFilter: (filter) => {
+          // '동일'은 기본적으로 결과에 포함되지 않으므로, 선택 시 옵션을 켜고 재비교한다.
+          if (filter === "unchanged" && !get().options.includeUnchanged) {
+            set({ options: { ...get().options, includeUnchanged: true }, filter });
+            void get().run();
+            return;
+          }
+          set({ filter });
+        },
 
-      run: async () => {
-        const s = get();
-        // 빈 입력이면 결과를 비운다.
-        if (s.leftText.trim() === "" && s.rightText.trim() === "") {
-          set({ result: null, comparing: false });
-          return;
-        }
-        const seq = s.runSeq + 1;
-        set({ comparing: true, runSeq: seq, filter: "all" });
-        const result = await getClient().compare(s.leftText, s.rightText, {
-          leftFormat: s.leftFormat === "auto" ? undefined : s.leftFormat,
-          rightFormat: s.rightFormat === "auto" ? undefined : s.rightFormat,
-          options: s.options,
-        });
-        // 더 최신 요청이 시작됐다면 이 응답은 버린다.
-        if (get().runSeq !== seq) return;
-        set({ result, comparing: false });
-      },
-    }),
+        setLocale: (locale) => set({ locale }),
+        setTheme: (theme) => set({ theme }),
+
+        swap: () => {
+          const s = get();
+          set({
+            leftText: s.rightText,
+            rightText: s.leftText,
+            leftName: s.rightName,
+            rightName: s.leftName,
+            leftFormat: s.rightFormat,
+            rightFormat: s.leftFormat,
+          });
+          rerunIfResult();
+        },
+
+        run: async () => {
+          const s = get();
+          if (s.leftText.trim() === "" && s.rightText.trim() === "") {
+            set({ result: null, comparing: false });
+            return;
+          }
+          const seq = s.runSeq + 1;
+          set({ comparing: true, runSeq: seq });
+          const result = await getClient().compare(s.leftText, s.rightText, {
+            leftFormat: s.leftFormat === "auto" ? undefined : s.leftFormat,
+            rightFormat: s.rightFormat === "auto" ? undefined : s.rightFormat,
+            options: s.options,
+          });
+          if (get().runSeq !== seq) return; // 더 최신 요청이 있으면 폐기
+          set({ result, comparing: false });
+        },
+      };
+    },
     {
       name: "juxta-settings",
-      // REQ-040/042: 옵션·언어만 영속한다 (입력 데이터는 저장하지 않음).
-      partialize: (s) => ({ options: s.options, locale: s.locale }),
+      // REQ-040/042: 옵션·언어·테마만 영속 (입력 데이터는 저장하지 않음).
+      partialize: (s) => ({ options: s.options, locale: s.locale, theme: s.theme }),
     },
   ),
 );

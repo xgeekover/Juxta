@@ -40,7 +40,7 @@ function registerIpc(): void {
     const res = await dialog.showOpenDialog({
       properties: ["openFile"],
       filters: [
-        { name: "JSON / XML", extensions: ["json", "xml"] },
+        { name: "JSON / XML / CSV", extensions: ["json", "xml", "csv", "tsv"] },
         { name: "All Files", extensions: ["*"] },
       ],
     });
