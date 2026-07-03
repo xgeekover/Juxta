@@ -1,0 +1,10 @@
+packages:
+  - "packages/*"
+  - "apps/*"
+
+# pnpm 11은 미승인 네이티브 빌드 스크립트를 하드페일한다.
+# 비교 엔진(core)은 네이티브 의존이 없고, 데스크탑 셸/번들러만 승인한다.
+allowBuilds:
+  electron: true
+  esbuild: true
+  electron-builder: true

@@ -1,0 +1,23 @@
+# deps
+node_modules/
+
+# build output
+dist/
+out/
+release/
+*.tsbuildinfo
+
+# test / coverage
+coverage/
+
+# env / local
+*.local
+.env
+.env.*
+!.env.example
+
+# editor / OS
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json

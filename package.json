@@ -1,0 +1,24 @@
+{
+  "name": "juxta",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Juxta — JSON ↔ XML key-value 데이터 비교 데스크탑 앱 (monorepo root)",
+  "packageManager": "pnpm@11.9.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @juxta/desktop dev",
+    "build": "pnpm --filter @juxta/desktop build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm --filter @juxta/core test",
+    "test:cov": "pnpm --filter @juxta/core test:cov",
+    "lint": "biome check .",
+    "format": "biome format --write ."
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.0.0",
+    "typescript": "^5.6.3"
+  }
+}
