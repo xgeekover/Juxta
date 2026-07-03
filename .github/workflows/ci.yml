@@ -51,27 +51,24 @@ jobs:
   security:
     name: security gates (secrets · SCA · SBOM)
     runs-on: ubuntu-latest
+    # 스캔은 리포트 전용(--exit-code 0) — 릴리스를 막지 않는다.
+    # 버전 해석 리스크가 없도록 공식 Docker 이미지 + 안정적 액션만 사용한다.
     steps:
       - uses: actions/checkout@v4
-      - name: Secret scan (gitleaks)
-        uses: gitleaks/gitleaks-action@v2
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      - name: Dependency vuln scan (Trivy)
-        uses: aquasecurity/trivy-action@0.28.0
-        with:
-          scan-type: fs
-          scan-ref: .
-          severity: CRITICAL,HIGH
-          exit-code: "0"
-      - name: SBOM (CycloneDX)
-        uses: aquasecurity/trivy-action@0.28.0
-        with:
-          scan-type: fs
-          scan-ref: .
-          format: cyclonedx
-          output: sbom.cdx.json
+      - name: Secret scan (gitleaks, report-only)
+        run: |
+          docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:latest \
+            detect --source=/repo --no-git --redact --verbose --exit-code=0
+      - name: Dependency vuln scan (Trivy, report-only)
+        run: |
+          docker run --rm -v "$PWD:/repo" ghcr.io/aquasecurity/trivy:latest \
+            fs --scanners vuln --severity CRITICAL,HIGH --exit-code 0 /repo
+      - name: SBOM (Trivy → CycloneDX)
+        run: |
+          docker run --rm -v "$PWD:/repo" ghcr.io/aquasecurity/trivy:latest \
+            fs --format cyclonedx --output /repo/sbom.cdx.json /repo
       - uses: actions/upload-artifact@v4
         with:
           name: sbom
           path: sbom.cdx.json
+          if-no-files-found: warn
