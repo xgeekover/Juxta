@@ -21,6 +21,7 @@ export function EditorPane({ side }: { side: "left" | "right" }) {
   const format = useStore((s) => (side === "left" ? s.leftFormat : s.rightFormat));
   const setText = useStore((s) => s.setText);
   const setFormat = useStore((s) => s.setFormat);
+  const convertTo = useStore((s) => s.convertTo);
 
   const effective: Format =
     format === "auto" ? (text.trim() ? detectFormat(text) : "json") : format;
@@ -61,6 +62,22 @@ export function EditorPane({ side }: { side: "left" | "right" }) {
           <button className="jx-btn px-2 py-0.5 text-xs" onClick={openFile} type="button">
             {translate(locale, "open")}
           </button>
+          <select
+            aria-label={translate(locale, "convert")}
+            title={translate(locale, "convertTitle")}
+            className="jx-select"
+            value=""
+            onChange={(e) => {
+              const target = e.target.value as Format | "";
+              if (target) convertTo(side, target);
+              e.currentTarget.value = "";
+            }}
+          >
+            <option value="">{translate(locale, "convert")} →</option>
+            <option value="json">→ JSON</option>
+            <option value="xml">→ XML</option>
+            <option value="csv">→ CSV</option>
+          </select>
         </span>
       </div>
       <div className="min-h-0 flex-1">

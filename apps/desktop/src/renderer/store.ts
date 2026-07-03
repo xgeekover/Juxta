@@ -1,4 +1,4 @@
-import type { CompareResult } from "@juxta/core";
+import { type CompareResult, convert, detectFormat } from "@juxta/core";
 import {
   type CompareOptions,
   type DiffKind,
@@ -34,12 +34,14 @@ interface JuxtaState {
   runSeq: number;
   filter: FilterChoice;
   locale: Locale;
+  convertError: string | null;
   setText: (side: Side, text: string, name?: string) => void;
   setFormat: (side: Side, format: FormatChoice) => void;
   setOption: <K extends keyof CompareOptions>(key: K, value: CompareOptions[K]) => void;
   setFilter: (filter: FilterChoice) => void;
   setLocale: (locale: Locale) => void;
   swap: () => void;
+  convertTo: (side: Side, target: Format) => void;
   run: () => Promise<void>;
 }
 
@@ -64,6 +66,7 @@ export const useStore = create<JuxtaState>()(
         runSeq: 0,
         filter: "all",
         locale: "ko",
+        convertError: null,
 
         setText: (side, text, name) =>
           set(
@@ -113,6 +116,25 @@ export const useStore = create<JuxtaState>()(
           rerunIfResult();
         },
 
+        // 이 패널의 내용을 target 포맷으로 변환해 반대편 패널에 넣고 비교한다.
+        convertTo: (side, target) => {
+          const s = get();
+          const text = side === "left" ? s.leftText : s.rightText;
+          const fmt = side === "left" ? s.leftFormat : s.rightFormat;
+          const from = fmt === "auto" ? detectFormat(text) : fmt;
+          const res = convert(text, from, target, s.options);
+          if (!res.ok) {
+            set({ convertError: res.error });
+            return;
+          }
+          if (side === "left") {
+            set({ rightText: res.text, rightFormat: target, rightName: "", convertError: null });
+          } else {
+            set({ leftText: res.text, leftFormat: target, leftName: "", convertError: null });
+          }
+          void get().run();
+        },
+
         run: async () => {
           const s = get();
           if (s.leftText.trim() === "" && s.rightText.trim() === "") {
@@ -120,7 +142,7 @@ export const useStore = create<JuxtaState>()(
             return;
           }
           const seq = s.runSeq + 1;
-          set({ comparing: true, runSeq: seq });
+          set({ comparing: true, runSeq: seq, convertError: null });
           const result = await getClient().compare(s.leftText, s.rightText, {
             leftFormat: s.leftFormat === "auto" ? undefined : s.leftFormat,
             rightFormat: s.rightFormat === "auto" ? undefined : s.rightFormat,
