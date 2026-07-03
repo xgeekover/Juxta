@@ -12,7 +12,6 @@ import { type CompareClient, createCompareClient } from "./worker/compare-client
 
 export type FormatChoice = Format | "auto";
 export type FilterChoice = DiffKind | "all";
-export type Theme = "dark" | "light";
 type Side = "left" | "right";
 
 // 비교 워커 클라이언트는 렌더러에서 지연 생성한다 (테스트/비-워커 환경 회피).
@@ -35,13 +34,11 @@ interface JuxtaState {
   runSeq: number;
   filter: FilterChoice;
   locale: Locale;
-  theme: Theme;
   setText: (side: Side, text: string, name?: string) => void;
   setFormat: (side: Side, format: FormatChoice) => void;
   setOption: <K extends keyof CompareOptions>(key: K, value: CompareOptions[K]) => void;
   setFilter: (filter: FilterChoice) => void;
   setLocale: (locale: Locale) => void;
-  setTheme: (theme: Theme) => void;
   swap: () => void;
   run: () => Promise<void>;
 }
@@ -67,7 +64,6 @@ export const useStore = create<JuxtaState>()(
         runSeq: 0,
         filter: "all",
         locale: "ko",
-        theme: "dark",
 
         setText: (side, text, name) =>
           set(
@@ -103,7 +99,6 @@ export const useStore = create<JuxtaState>()(
         },
 
         setLocale: (locale) => set({ locale }),
-        setTheme: (theme) => set({ theme }),
 
         swap: () => {
           const s = get();
@@ -138,8 +133,8 @@ export const useStore = create<JuxtaState>()(
     },
     {
       name: "juxta-settings",
-      // REQ-040/042: 옵션·언어·테마만 영속 (입력 데이터는 저장하지 않음).
-      partialize: (s) => ({ options: s.options, locale: s.locale, theme: s.theme }),
+      // REQ-040/042: 옵션·언어만 영속 (입력 데이터는 저장하지 않음).
+      partialize: (s) => ({ options: s.options, locale: s.locale }),
     },
   ),
 );

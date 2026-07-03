@@ -4,11 +4,9 @@ import { useStore } from "../store";
 
 export function Toolbar() {
   const locale = useStore((s) => s.locale);
-  const theme = useStore((s) => s.theme);
   const comparing = useStore((s) => s.comparing);
   const result = useStore((s) => s.result);
   const setLocale = useStore((s) => s.setLocale);
-  const setTheme = useStore((s) => s.setTheme);
   const run = useStore((s) => s.run);
   const swap = useStore((s) => s.swap);
 
@@ -73,14 +71,6 @@ export function Toolbar() {
           <option value="csv">CSV</option>
           <option value="json">JSON</option>
         </select>
-        <button
-          className="jx-icon-btn"
-          onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-          type="button"
-          title={t("theme")}
-        >
-          {theme === "dark" ? "☀" : "☾"}
-        </button>
         <button
           className="jx-btn"
           onClick={() => setLocale(locale === "ko" ? "en" : "ko")}

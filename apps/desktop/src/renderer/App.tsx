@@ -1,17 +1,9 @@
-import { useEffect } from "react";
 import { DiffView } from "./components/DiffView";
 import { EditorPane } from "./components/EditorPane";
 import { OptionsPanel } from "./components/OptionsPanel";
 import { Toolbar } from "./components/Toolbar";
-import { useStore } from "./store";
 
 export function App() {
-  const theme = useStore((s) => s.theme);
-
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-  }, [theme]);
-
   return (
     <div className="flex h-full flex-col">
       <Toolbar />

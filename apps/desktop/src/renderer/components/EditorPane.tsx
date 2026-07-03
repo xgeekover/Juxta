@@ -16,7 +16,6 @@ function formatFromName(name: string): FormatChoice | null {
 
 export function EditorPane({ side }: { side: "left" | "right" }) {
   const locale = useStore((s) => s.locale);
-  const theme = useStore((s) => s.theme);
   const text = useStore((s) => (side === "left" ? s.leftText : s.rightText));
   const name = useStore((s) => (side === "left" ? s.leftName : s.rightName));
   const format = useStore((s) => (side === "left" ? s.leftFormat : s.rightFormat));
@@ -67,7 +66,7 @@ export function EditorPane({ side }: { side: "left" | "right" }) {
       <div className="min-h-0 flex-1">
         <Editor
           language={MONACO_LANG[effective]}
-          theme={theme === "dark" ? "vs-dark" : "light"}
+          theme="vs-dark"
           value={text}
           onChange={(value) => setText(side, value ?? "")}
           onMount={(instance) => registerEditor(side, instance)}
