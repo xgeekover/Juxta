@@ -31,6 +31,14 @@ export { parseCsv, parseCsvRows } from "./parse/csv";
 export { detectFormat } from "./parse/detect";
 export { parseJson } from "./parse/json";
 export { parseXml } from "./parse/xml";
+export {
+  type ConvertResult,
+  convert,
+  serialize,
+  toCsvString,
+  toJsonString,
+  toXmlString,
+} from "./serialize/serialize";
 
 /** 단일 입력을 지정 포맷으로 파싱한다. */
 export function parseInput(
