@@ -7,6 +7,7 @@ export function Toolbar() {
   const setLocale = useStore((s) => s.setLocale);
   const run = useStore((s) => s.run);
   const result = useStore((s) => s.result);
+  const comparing = useStore((s) => s.comparing);
 
   const canExport = Boolean(result?.diff);
 
@@ -27,11 +28,12 @@ export function Toolbar() {
     <header className="flex items-center gap-3 border-gray-200 border-b bg-gray-50 px-4 py-2">
       <span className="font-bold text-base">{translate(locale, "appTitle")}</span>
       <button
-        className="rounded bg-blue-600 px-3 py-1 font-medium text-sm text-white hover:bg-blue-700"
-        onClick={run}
+        className="rounded bg-blue-600 px-3 py-1 font-medium text-sm text-white hover:bg-blue-700 disabled:opacity-50"
+        onClick={() => void run()}
+        disabled={comparing}
         type="button"
       >
-        {translate(locale, "compare")}
+        {translate(locale, comparing ? "comparing" : "compare")}
       </button>
       <div className="ml-auto flex items-center gap-2">
         <select
