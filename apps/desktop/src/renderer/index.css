@@ -11,3 +11,9 @@ body {
   font-family: -apple-system, system-ui, "Segoe UI", Roboto, sans-serif;
   color: #111827;
 }
+
+/* diff 항목 → 원문 하이라이트 (Monaco inline decoration) */
+.juxta-hl-inline {
+  background: rgba(251, 191, 36, 0.4);
+  border-radius: 2px;
+}

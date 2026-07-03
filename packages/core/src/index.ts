@@ -24,6 +24,8 @@ export {
 export { materialize, toCanon, xmlToCanon } from "./canonical/model";
 export { diff, nodesEqual } from "./diff/diff";
 export { globToRegExp, makeIgnoreMatcher } from "./diff/glob";
+export { locatePath, type SourceSpan } from "./locate/locate";
+export { type PathSeg, parsePath } from "./locate/path";
 export { detectFormat } from "./parse/detect";
 export { parseJson } from "./parse/json";
 export { parseXml } from "./parse/xml";

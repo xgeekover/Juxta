@@ -1,6 +1,23 @@
+import { type DiffEntry, detectFormat, locatePath } from "@juxta/core";
 import type { DiffKind, DiffSummary, ParseResult } from "@juxta/shared";
+import { revealSpan } from "../editor-registry";
 import { type MessageKey, translate } from "../i18n";
 import { type FilterChoice, useStore } from "../store";
+
+/** diff 항목 클릭 → 해당 경로를 좌/우 원문 에디터에서 하이라이트 (REQ-032). */
+function jumpToEntry(entry: DiffEntry): void {
+  const st = useStore.getState();
+  const leftFmt = st.leftFormat === "auto" ? detectFormat(st.leftText) : st.leftFormat;
+  const rightFmt = st.rightFormat === "auto" ? detectFormat(st.rightText) : st.rightFormat;
+  if (entry.kind !== "added") {
+    const span = locatePath(st.leftText, leftFmt, entry.path);
+    if (span) revealSpan("left", span);
+  }
+  if (entry.kind !== "removed") {
+    const span = locatePath(st.rightText, rightFmt, entry.path);
+    if (span) revealSpan("right", span);
+  }
+}
 
 const KIND_ROW: Record<DiffKind, string> = {
   added: "border-l-green-500 bg-green-50",
@@ -96,9 +113,12 @@ export function DiffView() {
 
       <div className="min-h-0 flex-1 overflow-auto">
         {shown.map((e) => (
-          <div
+          <button
+            type="button"
             key={`${e.kind}:${e.path}`}
-            className={`border-l-4 px-4 py-1.5 font-mono text-xs ${KIND_ROW[e.kind]}`}
+            onClick={() => jumpToEntry(e)}
+            title={t("jump")}
+            className={`block w-full border-l-4 px-4 py-1.5 text-left font-mono text-xs hover:brightness-95 ${KIND_ROW[e.kind]}`}
           >
             <div className="flex items-center gap-2">
               <span className="font-semibold text-[11px] text-gray-500 uppercase">
@@ -112,7 +132,7 @@ export function DiffView() {
                 <span className="truncate">R: {valueToString(e.right)}</span>
               </div>
             )}
-          </div>
+          </button>
         ))}
       </div>
     </div>

@@ -1,5 +1,6 @@
 import { detectFormat } from "@juxta/core";
 import Editor from "@monaco-editor/react";
+import { registerEditor } from "../editor-registry";
 import { translate } from "../i18n";
 import { type FormatChoice, useStore } from "../store";
 
@@ -52,6 +53,7 @@ export function EditorPane({ side }: { side: "left" | "right" }) {
           language={language}
           value={text}
           onChange={(value) => setText(side, value ?? "")}
+          onMount={(instance) => registerEditor(side, instance)}
           options={{
             minimap: { enabled: false },
             fontSize: 13,
