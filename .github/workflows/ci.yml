@@ -30,6 +30,24 @@ jobs:
       - name: Build
         run: pnpm --filter @juxta/desktop build
 
+  e2e:
+    name: e2e (Playwright + Electron)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.9.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Playwright system deps
+        run: pnpm --filter @juxta/desktop exec playwright install-deps
+      - name: Electron e2e (xvfb)
+        run: xvfb-run -a pnpm --filter @juxta/desktop test:e2e
+
   security:
     name: security gates (secrets · SCA · SBOM)
     runs-on: ubuntu-latest
