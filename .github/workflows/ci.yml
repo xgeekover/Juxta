@@ -25,6 +25,8 @@ jobs:
         run: pnpm -r typecheck
       - name: Core tests + coverage gate (≥90%)
         run: pnpm --filter @juxta/core test:cov
+      - name: Report tests
+        run: pnpm --filter @juxta/report test
       - name: Build
         run: pnpm --filter @juxta/desktop build
 

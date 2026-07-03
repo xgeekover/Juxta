@@ -12,7 +12,7 @@
     "dev": "pnpm --filter @juxta/desktop dev",
     "build": "pnpm --filter @juxta/desktop build",
     "typecheck": "pnpm -r typecheck",
-    "test": "pnpm --filter @juxta/core test",
+    "test": "pnpm -r run test",
     "test:cov": "pnpm --filter @juxta/core test:cov",
     "lint": "biome check .",
     "format": "biome format --write ."
