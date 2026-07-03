@@ -1,6 +1,6 @@
 appId: com.juxta.app
 productName: Juxta
-copyright: © 2026 Juxta
+copyright: © 2026 xgeekover
 
 directories:
   output: release
@@ -15,20 +15,20 @@ npmRebuild: false
 # 로컬/CI 기본은 미서명 빌드 — 서명·공증은 별도 시크릿 주입 시 활성화.
 publish: null
 
+# macOS: dmg + zip(무설치: 압축 해제 후 .app 실행)
 mac:
-  target: dmg
+  target:
+    - dmg
+    - zip
   category: public.app-category.developer-tools
   hardenedRuntime: false
   identity: null
 
+# Windows: portable(무설치 단일 exe)
 win:
-  target: nsis
+  target: portable
 
-nsis:
-  oneClick: false
-  perMachine: false
-  allowToChangeInstallationDirectory: true
-
+# Linux: AppImage(무설치: chmod +x 후 실행)
 linux:
   target: AppImage
   category: Development
