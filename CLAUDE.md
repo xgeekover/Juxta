@@ -54,3 +54,6 @@ pnpm --filter @juxta/desktop dist   # 설치본 패키징 (electron-builder)
   `pnpm-workspace.yaml`의 `allowBuilds`에 electron/esbuild/electron-builder 승인.
 - main/preload는 CJS로 빌드(sandbox 프리로드 호환). renderer는 Vite ESM 번들.
 - Monaco는 CDN이 아닌 **번들된 로컬 monaco**를 사용(오프라인/CSP). 워커는 Vite `?worker`.
+- **electron 실행이 "Electron uninstall"로 깨질 때**: 일부 머신에서 electron의 JS 추출기
+  (extract-zip)가 조용히 실패해 `dist`가 256K 스텁이 된다(zip 자체는 정상). 시스템 unzip으로
+  재추출 → `pnpm fix:electron` (필요 시 먼저 `pnpm rebuild electron`으로 zip 캐시 확보).
