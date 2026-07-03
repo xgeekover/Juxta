@@ -2,6 +2,8 @@
   "name": "@juxta/desktop",
   "version": "0.1.0",
   "private": true,
+  "description": "Juxta — JSON ↔ XML 데이터 비교 데스크탑 앱",
+  "author": "Juxta",
   "main": "./out/main/index.js",
   "scripts": {
     "dev": "electron-vite dev",

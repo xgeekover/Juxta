@@ -1,17 +1,34 @@
 appId: com.juxta.app
 productName: Juxta
+copyright: © 2026 Juxta
+
 directories:
   output: release
   buildResources: build
+
 files:
   - out/**/*
   - package.json
-asarUnpack: []
+
+artifactName: ${productName}-${version}-${os}-${arch}.${ext}
+npmRebuild: false
+# 로컬/CI 기본은 미서명 빌드 — 서명·공증은 별도 시크릿 주입 시 활성화.
+publish: null
+
 mac:
   target: dmg
   category: public.app-category.developer-tools
+  hardenedRuntime: false
+  identity: null
+
 win:
   target: nsis
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+
 linux:
   target: AppImage
   category: Development
