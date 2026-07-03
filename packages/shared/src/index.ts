@@ -10,7 +10,7 @@ export type NodeKind = CanonNode["t"];
 
 /* ───────────────────────── 포맷 ───────────────────────── */
 
-export const FormatSchema = z.enum(["json", "xml"]);
+export const FormatSchema = z.enum(["json", "xml", "csv"]);
 export type Format = z.infer<typeof FormatSchema>;
 
 /* ───────────────────────── 비교 옵션 ───────────────────────── */
@@ -33,6 +33,8 @@ export const CompareOptionsSchema = z.object({
   ignoreXmlNamespace: z.boolean().default(false),
   /** 단일 #text 요소를 스칼라로 축약. */
   collapseTextNodes: z.boolean().default(true),
+  /** CSV 첫 행을 헤더로 사용해 행 객체 배열로 만든다. */
+  csvHasHeader: z.boolean().default(true),
   /** 무시할 경로 glob 패턴 (예: "*.timestamp"). */
   ignorePaths: z.array(z.string()).default([]),
   /** 변화 없는 경로도 결과에 포함. */

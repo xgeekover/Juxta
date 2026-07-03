@@ -1,6 +1,7 @@
 import type { CompareOptions, DiffResult, Format, ParseResult } from "@juxta/shared";
 import { parseCompareOptions } from "@juxta/shared";
 import { diff } from "./diff/diff";
+import { parseCsv } from "./parse/csv";
 import { detectFormat } from "./parse/detect";
 import { parseJson } from "./parse/json";
 import { parseXml } from "./parse/xml";
@@ -26,6 +27,7 @@ export { diff, nodesEqual } from "./diff/diff";
 export { globToRegExp, makeIgnoreMatcher } from "./diff/glob";
 export { locatePath, type SourceSpan } from "./locate/locate";
 export { type PathSeg, parsePath } from "./locate/path";
+export { parseCsv, parseCsvRows } from "./parse/csv";
 export { detectFormat } from "./parse/detect";
 export { parseJson } from "./parse/json";
 export { parseXml } from "./parse/xml";
@@ -37,7 +39,9 @@ export function parseInput(
   options?: Partial<CompareOptions>,
 ): ParseResult {
   const opts = parseCompareOptions(options);
-  return format === "xml" ? parseXml(text, opts) : parseJson(text);
+  if (format === "xml") return parseXml(text, opts);
+  if (format === "csv") return parseCsv(text, opts);
+  return parseJson(text);
 }
 
 export interface CompareResult {
