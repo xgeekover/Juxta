@@ -6,6 +6,20 @@
 포맷(JSON/XML/CSV)이 서로 달라도 두 데이터를 **공통 정규 트리**로 변환해 **키 경로 기준**으로 비교하고,
 차이(추가·삭제·변경·타입변경)를 색상 트리로 시각화합니다. 데이터가 기기 밖으로 나가지 않는 **완전 오프라인** 도구입니다.
 
+## 🎬 미리보기
+
+![Juxta demo — 비교 → 필터 → 원문 하이라이트](docs/img/demo.gif)
+
+<table>
+  <tr>
+    <td width="50%"><b>JSON ↔ XML 크로스포맷 비교</b><br/><img src="docs/img/01-compare.png" alt="JSON ↔ XML 비교" /></td>
+    <td width="50%"><b>CSV ↔ CSV 비교</b><br/><img src="docs/img/02-csv.png" alt="CSV 비교" /></td>
+  </tr>
+  <tr>
+    <td colspan="2"><b>포맷 변환 (JSON → XML, 무손실 확인)</b><br/><img src="docs/img/03-convert.png" alt="포맷 변환" /></td>
+  </tr>
+</table>
+
 ---
 
 ## ✨ 주요 기능
